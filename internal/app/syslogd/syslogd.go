@@ -7,6 +7,7 @@ package syslogd
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"io"
 	"net"
@@ -43,6 +44,10 @@ func Run(ctx context.Context, logWriter io.Writer, listenSocketPath string) erro
 		for {
 			n, err := con.Read(buf)
 			if err != nil {
+				if errors.Is(err, net.ErrClosed) {
+					return
+				}
+
 				continue
 			}
 
